@@ -7,11 +7,57 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from openvlclip.image_search import _load_index, _save_index
 from openvlclip.index_storage import (
     IndexArchiveError,
     _open_numpy_archive,
     _save_numpy_archive_atomic,
 )
+from openvlclip.video_search import (
+    _load_native_video_index,
+    _load_video_index,
+    _save_native_video_index,
+    _save_video_index,
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "loader", "saver", "space_id"),
+    [
+        (
+            "index.npz",
+            _load_index,
+            lambda path, index: _save_index(path, index, "fp32"),
+            "805d1ca348939bcf41414e4d225ab7c17bb13b67d8e52c86110e2941793f3888",
+        ),
+        (
+            "video-index.npz",
+            _load_video_index,
+            lambda path, index: _save_video_index(path, index, "fp32"),
+            "b4de19fd582b0529ca63572325f542704e48c6ac19e10bcc35ecae5fcdbe6a66",
+        ),
+        (
+            "native-video-index.npz",
+            _load_native_video_index,
+            _save_native_video_index,
+            "d473dc70f5dd2e3d3c1ed85f363e90d97603d873fdb54db373ff77fa76bf8fd9",
+        ),
+    ],
+)
+def test_v090_indexes_preserve_metadata_and_vectors(
+    tmp_path: Path, name: str, loader, saver, space_id: str
+) -> None:
+    # These synthetic archives were written by the released v0.9.0 implementation.
+    fixtures = Path(__file__).parent / "fixtures" / "v0.9.0_indexes"
+    index = loader(fixtures)
+    assert index.embedding_space.embedding_space_id == space_id
+    saver(tmp_path, index)
+    with (
+        _open_numpy_archive(fixtures / name, expected_arrays=frozenset({"embeddings"})) as old,
+        _open_numpy_archive(tmp_path / name, expected_arrays=frozenset({"embeddings"})) as new,
+    ):
+        assert old[0] == new[0]
+        np.testing.assert_array_equal(old[1]["embeddings"], new[1]["embeddings"])
 
 
 def test_numpy_archive_round_trip(tmp_path: Path) -> None:

@@ -20,6 +20,7 @@ REQUIRED_PATHS = {
     "pyproject.toml",
     "src/openvlclip/__init__.py",
     "src/openvlclip/_dimensions.py",
+    "src/openvlclip/_search_common.py",
     "src/openvlclip/backends/__init__.py",
     "src/openvlclip/backends/base.py",
     "src/openvlclip/backends/dinov2_dinotxt.py",

@@ -41,6 +41,8 @@ source-checkout instructions below install the checked-out repository version.
 
 The v0.9.0 source includes one Clipstral checkpoint; see the
 [validation record](docs/v0.9.0-validation.md).
+The v0.9.1 patch retains the same model and index contracts while reorganizing
+shared search and image batching internals.
 
 ```bash
 pip install --upgrade openvlclip
