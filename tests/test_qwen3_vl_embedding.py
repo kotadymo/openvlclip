@@ -238,10 +238,9 @@ def test_qwen_registry_and_capabilities_are_pinned_and_side_effect_free() -> Non
         "pe-core-t16-384",
         "pe-core-s16-384",
         QWEN3VL_2B_MODEL_NAME,
+        "mistral-multimodal-embed-1b",
     ]
-    assert list_pretrained()[-1:] == [
-        (QWEN3VL_2B_MODEL_NAME, "official"),
-    ]
+    assert (QWEN3VL_2B_MODEL_NAME, "official") in list_pretrained()
     registry = get_default_registry()
     with pytest.raises(ValueError, match="Unsupported model_name"):
         registry.resolve("qwen3-vl-embedding-8b")

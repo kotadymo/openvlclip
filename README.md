@@ -1,11 +1,11 @@
 # OpenVLCLIP
 
-An independent Python library providing an OpenCLIP-inspired inference API for EmbeddingGemma 2, DINOv2 + dino.txt, Google SigLIP 2, Qwen3-VL-Embedding-2B, and optional Meta PE-Core T/S. Each backend retains its official tokenizer, preprocessing, prompts, and embedding semantics.
+An independent Python library providing an OpenCLIP-inspired inference API for EmbeddingGemma 2, DINOv2 + dino.txt, Google SigLIP 2, Qwen3-VL-Embedding-2B, optional Meta PE-Core T/S, and Mistral Multimodal Embed 1B (Clipstral). Each backend retains its official tokenizer, preprocessing, prompts, and embedding semantics.
 
 > [!IMPORTANT]
 > **Unofficial project**
 >
-> `openvlclip` is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by, or officially maintained by Google, Google DeepMind, Meta, or the OpenCLIP project.
+> `openvlclip` is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by, or officially maintained by Google, Google DeepMind, Meta, Mistral AI, or the OpenCLIP project.
 >
 > OpenVLCLIP v0.8.0 was published to [PyPI](https://pypi.org/project/openvlclip/0.8.0/) and as a [GitHub Release](https://github.com/kotadymo/openvlclip/releases/tag/v0.8.0) on 2026-10-23; it contains ten registered checkpoints. The earlier v0.7.1 distribution contained five. **Qwen3-VL-Embedding-8B is not registered or supported.** Model weights are downloaded separately and are not bundled. This library is not a drop-in replacement for OpenCLIP.
 
@@ -39,6 +39,9 @@ Model availability depends on the installed distribution version. The
 published v0.8.0 distribution contains ten registered checkpoints. The
 source-checkout instructions below install the checked-out repository version.
 
+The **unreleased v0.9.0 source** adds one Clipstral checkpoint. It has not
+been published; see the [validation record](docs/v0.9.0-validation.md).
+
 ```bash
 pip install --upgrade openvlclip
 ```
@@ -61,6 +64,64 @@ extra:
 ```bash
 pip install --upgrade "openvlclip[pecore]"
 ```
+
+### Mistral Multimodal Embed 1B (Clipstral, unreleased)
+
+Install `openvlclip[clipstral]` for the official OpenCV image resize; add
+`[video]` for PyAV video-file decoding (for example,
+`pip install "openvlclip[clipstral,video]"`). Model creation loads executable
+third-party Hugging Face code with `trust_remote_code=True`, pinned to commit
+`4d0e936674cff0439f1727058fcf98fc15066090`. Pinning prevents silent changes
+of revision but does **not** make remote code inherently safe; review and
+trust the [official model code and Apache-2.0 license](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B/tree/4d0e936674cff0439f1727058fcf98fc15066090)
+before loading. Importing the package or listing models downloads nothing.
+Weights and upstream code are not bundled in the distribution.
+
+```python
+from PIL import Image
+from openvlclip import create_model_and_transforms
+
+model, _, preprocess = create_model_and_transforms("clipstral")
+images = [Image.new("RGB", (320, 180), "red"), Image.new("RGB", (180, 320), "blue")]
+pixels = [preprocess(image) for image in images]
+image_features = model.encode_image(pixels, normalize=True)  # (2, 1024)
+text_features = model.encode_texts(["a red image", "青い画像"], normalize=True)
+image_logits, text_logits = model.get_logits(pixels, text_features)
+video_features = model.encode_video([images[0]] * 16, normalize=True)  # (1, 1024)
+```
+
+`mistral-multimodal-embed-1b`, `clipstral-1b`, and `clipstral` identify
+the same checkpoint. `encode_texts()` retains the official BOS/EOS,
+right-padding and attention mask. Tensor-only `get_tokenizer()` and
+`encode_text()` deliberately raise `NotImplementedError`; they cannot
+carry that mask. Text `normalize=False` returns raw projections; the
+upstream image and video APIs always return normalized float32 features.
+The pad token can also occur in attended input, so token values alone do
+not unambiguously reconstruct the original mask.
+Strict logits use the learned scale, while `logit_scale_mode="cosine"`
+uses scale 1; neither is a calibrated probability.
+
+The official 448px `keep_ratio` image transform yields variable-size
+tensors, so do not stack images with different shapes. Video uses the
+official temporal encoder and 224px `keep_ratio` transform, not averaged
+image features; all frames in a clip must have matching processed shapes.
+With `fps=None`, up to 16 frames are selected uniformly across the entire
+file or decoded frame sequence. `max_frames` changes the cap (1–64 is an
+implementation memory safeguard, not an architectural limit); shorter
+clips are not padded. For video files, explicit `fps` selects by PyAV
+presentation timestamps at the requested rate and then uniformly caps the
+result; `fps` is rejected for decoded sequences. File decoding takes two
+passes to select frames deterministically. Image and native-video index and
+text-search APIs reuse existing archive formats and preserve the sampling
+settings in video index identity.
+
+The 1.24B-parameter checkpoint is about 2.48 GB on the Hub; CPU FP32 and
+native video inference require substantially more memory, especially for
+the dense attention fallback. GPU BF16 is not validated here. Clipstral
+does not support joint mixed-input embeddings, audio, patch maps, MRL
+truncation, instructions, or selective loading. OCR-heavy documents and
+code are outside the model's intended scope. Official retrieval benchmarks
+are Mistral's results, not independently reproduced OpenVLCLIP results.
 
 ### Historical v0.7.1 release and installation
 

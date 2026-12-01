@@ -25,6 +25,7 @@ REQUIRED_PATHS = {
     "src/openvlclip/backends/dinov2_dinotxt.py",
     "src/openvlclip/backends/dinotxt_tokenizer.py",
     "src/openvlclip/backends/embeddinggemma2.py",
+    "src/openvlclip/backends/mistral_multimodal_embed.py",
     "src/openvlclip/backends/qwen3_vl_embedding.py",
     "src/openvlclip/backends/siglip2.py",
     "src/openvlclip/batching.py",

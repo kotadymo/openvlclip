@@ -1,7 +1,7 @@
 [project]
 name = "openvlclip"
-version = "0.8.1"
-description = "OpenCLIP-inspired multimodal inference with EmbeddingGemma 2, dino.txt, SigLIP 2, Qwen3-VL-Embedding-2B, and optional PE-Core"
+version = "0.9.0"
+description = "OpenCLIP-inspired multimodal inference with EmbeddingGemma 2, dino.txt, SigLIP 2, Qwen3-VL-Embedding, PE-Core and Clipstral"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "LICENSE-CLIP.txt"]
@@ -56,6 +56,9 @@ dinotxt = [
 ]
 pecore = [
     "open-clip-torch>=3.3.0,<3.4.0",
+]
+clipstral = [
+    "opencv-python-headless>=4.10,<5",
 ]
 qwen3vl = [
     "qwen-vl-utils>=0.0.14,<0.1.0",

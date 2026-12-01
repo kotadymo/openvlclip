@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.9.0 — Unreleased
+
+### Added
+
+- Add the pinned Mistral Multimodal Embed 1B (Clipstral) backend for
+  1024-dimensional text, variable-resolution image, and native temporal video
+  embeddings, with optional OpenCV preprocessing and PyAV file decoding.
+- Support existing image and native-video indexing and search without changing
+  their archive formats; Clipstral has its own embedding-space identity.
+- Add an opt-in independent CPU FP32 parity script and
+  [validation record](docs/v0.9.0-validation.md).
+
+### Security and compatibility
+
+- Explicit model creation executes Hugging Face custom code at a pinned
+  revision. Tensor-only tokenizer APIs are unsupported for Clipstral;
+  `encode_texts()` retains the official attention mask.
+
 ## v0.8.1 — 2026-11-01
 
 ### Fixed

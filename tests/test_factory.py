@@ -480,6 +480,7 @@ def test_list_apis_do_not_load_model_or_processor(
         "pe-core-t16-384",
         "pe-core-s16-384",
         "qwen3-vl-embedding-2b",
+        "mistral-multimodal-embed-1b",
     ]
     assert list_pretrained() == [
         ("embeddinggemma-2", "official"),
@@ -492,6 +493,7 @@ def test_list_apis_do_not_load_model_or_processor(
         ("pe-core-t16-384", "official"),
         ("pe-core-s16-384", "official"),
         ("qwen3-vl-embedding-2b", "official"),
+        ("mistral-multimodal-embed-1b", "official"),
     ]
     assert list_pretrained(as_str=True) == [
         "embeddinggemma-2:official",
@@ -504,6 +506,7 @@ def test_list_apis_do_not_load_model_or_processor(
         "pe-core-t16-384:official",
         "pe-core-s16-384:official",
         "qwen3-vl-embedding-2b:official",
+        "mistral-multimodal-embed-1b:official",
     ]
     model_loader.assert_not_called()
     processor_loader.assert_not_called()

@@ -21,6 +21,7 @@ REQUIRED_MODULES = {
     "openvlclip/backends/dinov2_dinotxt.py",
     "openvlclip/backends/dinotxt_tokenizer.py",
     "openvlclip/backends/embeddinggemma2.py",
+    "openvlclip/backends/mistral_multimodal_embed.py",
     "openvlclip/backends/qwen3_vl_embedding.py",
     "openvlclip/backends/siglip2.py",
     "openvlclip/batching.py",
