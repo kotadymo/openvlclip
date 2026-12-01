@@ -1,8 +1,15 @@
 # GitHub Copilot Instructions — OpenVLCLIP
 
-## Current patch focus (v0.8.1)
+## Current feature focus (v0.9.0 — Clipstral)
 
-**For work targeting v0.8.1, read and follow [`docs/v0.8.1-spec.md`](../docs/v0.8.1-spec.md) first.** It supersedes the v0.8.0 implementation checklist below for patch scope, release gates and minimal testing. Implement only the release-documentation correction, selected corrected-path SigLIP 2 CPU FP32 parity, and exact-32-token PE-Core text validation. Keep the ten v0.8.0 models and public/index contracts unchanged. Do not add DINOv3, FAISS, search re-benchmarks, heavy CI, unrelated refactors or model families. A v0.8.1 tag push invokes production PyPI publication; **do not push the tag, publish, or create a GitHub Release without a separate explicit request.** Report results and blockers in Japanese.
+**For v0.9.0 work, first read [docs/v0.9.0-spec.md](../docs/v0.9.0-spec.md).** The prior v0.8.0 and v0.8.1 sections below are historical, already released work and **must not override** the v0.9.0 scope. Add one official Mistral Multimodal Embed 1B (Clipstral) backend while preserving all ten previous models, the Registry/Factory APIs, indexed EmbeddingSpace identity, exact ranking, and archived index formats.
+
+- Use the verified pinned Hugging Face revision and official AutoModel/AutoTokenizer/AutoImageProcessor with carefully documented pinned `trust_remote_code=True`. Never load model weights, remote code or optional cv2 merely for importing OpenVLCLIP or listing models. No bundled weights.
+- Respect official multilingual text attention masks, native-resolution/keep_ratio variable-shape image tensors, and **real native temporal video embeddings** (not averaged frame vectors). Video sampling and native-video indexing must have a clear reproducible processing policy.
+- Keep optional dependencies optional; add only the dependencies actually needed. Focus on lightweight, deterministic tests, then one manually opted-in real checkpoint CPU FP32 parity campaign for text, images, video and logits. A mock is not numerical evidence. Record PASS/FAIL/BLOCKED with commands and measured differences; blocked parity means **not release-ready**.
+- Do **not** add DINOv3, Qwen 8B, FAISS, new model families or unrelated search refactors. Avoid broad benchmark/test matrices or heavy downloads in default CI.
+- **Current authorized action:** v0.9.0 planning/specification documentation only. Do not implement, bump package version, merge a feature PR, create or push a release tag, publish to PyPI, or create a GitHub Release unless separately instructed. A release tag automatically invokes production PyPI publishing; human review and Environment approval must remain human-controlled.
+- Report results and blockers in Japanese.
 
 ## Repository identity and source of truth
 
