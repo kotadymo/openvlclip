@@ -200,11 +200,34 @@ class ModelRegistry:
         ]
 
 
+def _official_descriptor(
+    *,
+    model_name: str,
+    model_id: str,
+    revision: str,
+    backend: Backend[Any, Any, Any],
+    aliases: tuple[str, ...] = (),
+    accept_model_id: bool = False,
+) -> ModelDescriptor:
+    """Construct an official checkpoint descriptor with the existing validation."""
+    return ModelDescriptor(
+        model_name=model_name,
+        aliases=aliases,
+        backend_id=backend.backend_id,
+        model_id=model_id,
+        revision=revision,
+        pretrained_tags={"official": model_id},
+        pretrained_aliases={model_id: "official"} if accept_model_id else {},
+        capabilities=backend.capabilities,
+        embedding_space_metadata=backend.embedding_space_metadata,
+        backend=backend,
+    )
+
+
 @lru_cache(maxsize=1)
 def get_default_registry() -> ModelRegistry:
     """Return the built-in registry; imports and listing do not load model weights."""
     from openvlclip.backends.dinov2_dinotxt import (
-        DINO_BACKEND_ID,
         DINO_HUB_MODEL_ID,
         DINO_MODEL_NAME,
         DINO_MODEL_REVISION,
@@ -315,141 +338,74 @@ def get_default_registry() -> ModelRegistry:
     clipstral_backend = ClipstralBackend()
     return ModelRegistry(
         (
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=MODEL_NAME,
-                aliases=(),
-                backend_id=gemma_backend.backend_id,
                 model_id=MODEL_ID,
                 revision=MODEL_REVISION,
-                pretrained_tags={"official": MODEL_ID},
-                pretrained_aliases={MODEL_ID: "official"},
-                capabilities=gemma_backend.capabilities,
-                embedding_space_metadata=gemma_backend.embedding_space_metadata,
                 backend=gemma_backend,
+                accept_model_id=True,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=DINO_MODEL_NAME,
-                aliases=(),
-                backend_id=DINO_BACKEND_ID,
                 model_id=DINO_HUB_MODEL_ID,
                 revision=DINO_MODEL_REVISION,
-                pretrained_tags={"official": DINO_HUB_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=dinotxt_backend.capabilities,
-                embedding_space_metadata=dinotxt_backend.embedding_space_metadata,
                 backend=dinotxt_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=SIGLIP2_FIXRES_MODEL_NAME,
-                aliases=(),
-                backend_id=siglip2_fixres_backend.backend_id,
                 model_id=SIGLIP2_FIXRES_MODEL_ID,
                 revision=SIGLIP2_FIXRES_REVISION,
-                pretrained_tags={"official": SIGLIP2_FIXRES_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=siglip2_fixres_backend.capabilities,
-                embedding_space_metadata=(
-                    siglip2_fixres_backend.embedding_space_metadata
-                ),
                 backend=siglip2_fixres_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=SIGLIP2_NAFLEX_MODEL_NAME,
-                aliases=(),
-                backend_id=siglip2_naflex_backend.backend_id,
                 model_id=SIGLIP2_NAFLEX_MODEL_ID,
                 revision=SIGLIP2_NAFLEX_REVISION,
-                pretrained_tags={"official": SIGLIP2_NAFLEX_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=siglip2_naflex_backend.capabilities,
-                embedding_space_metadata=(
-                    siglip2_naflex_backend.embedding_space_metadata
-                ),
                 backend=siglip2_naflex_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=SIGLIP2_BASE_384_MODEL_NAME,
-                aliases=(),
-                backend_id=siglip2_base_384_backend.backend_id,
                 model_id=SIGLIP2_BASE_384_MODEL_ID,
                 revision=SIGLIP2_BASE_384_REVISION,
-                pretrained_tags={"official": SIGLIP2_BASE_384_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=siglip2_base_384_backend.capabilities,
-                embedding_space_metadata=siglip2_base_384_backend.embedding_space_metadata,
                 backend=siglip2_base_384_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=SIGLIP2_LARGE_256_MODEL_NAME,
-                aliases=(),
-                backend_id=siglip2_large_256_backend.backend_id,
                 model_id=SIGLIP2_LARGE_256_MODEL_ID,
                 revision=SIGLIP2_LARGE_256_REVISION,
-                pretrained_tags={"official": SIGLIP2_LARGE_256_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=siglip2_large_256_backend.capabilities,
-                embedding_space_metadata=siglip2_large_256_backend.embedding_space_metadata,
                 backend=siglip2_large_256_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=SIGLIP2_SO400M_384_MODEL_NAME,
-                aliases=(),
-                backend_id=siglip2_so400m_384_backend.backend_id,
                 model_id=SIGLIP2_SO400M_384_MODEL_ID,
                 revision=SIGLIP2_SO400M_384_REVISION,
-                pretrained_tags={"official": SIGLIP2_SO400M_384_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=siglip2_so400m_384_backend.capabilities,
-                embedding_space_metadata=siglip2_so400m_384_backend.embedding_space_metadata,
                 backend=siglip2_so400m_384_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=PE_CORE_T_MODEL_NAME,
-                aliases=(),
-                backend_id=pe_t.backend_id,
                 model_id=PE_CORE_T_MODEL_ID,
                 revision=PE_CORE_T_REVISION,
-                pretrained_tags={"official": PE_CORE_T_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=pe_t.capabilities,
-                embedding_space_metadata=pe_t.embedding_space_metadata,
                 backend=pe_t,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=PE_CORE_S_MODEL_NAME,
-                aliases=(),
-                backend_id=pe_s.backend_id,
                 model_id=PE_CORE_S_MODEL_ID,
                 revision=PE_CORE_S_REVISION,
-                pretrained_tags={"official": PE_CORE_S_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=pe_s.capabilities,
-                embedding_space_metadata=pe_s.embedding_space_metadata,
                 backend=pe_s,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=QWEN3VL_2B_MODEL_NAME,
-                aliases=(),
-                backend_id=qwen3vl_2b_backend.backend_id,
                 model_id=QWEN3VL_2B_MODEL_ID,
                 revision=QWEN3VL_2B_REVISION,
-                pretrained_tags={"official": QWEN3VL_2B_MODEL_ID},
-                pretrained_aliases={},
-                capabilities=qwen3vl_2b_backend.capabilities,
-                embedding_space_metadata=qwen3vl_2b_backend.embedding_space_metadata,
                 backend=qwen3vl_2b_backend,
             ),
-            ModelDescriptor(
+            _official_descriptor(
                 model_name=CLIPSTRAL_MODEL_NAME,
                 aliases=("clipstral-1b", "clipstral"),
-                backend_id=clipstral_backend.backend_id,
                 model_id=CLIPSTRAL_MODEL_ID,
                 revision=CLIPSTRAL_REVISION,
-                pretrained_tags={"official": CLIPSTRAL_MODEL_ID},
-                pretrained_aliases={CLIPSTRAL_MODEL_ID: "official"},
-                capabilities=clipstral_backend.capabilities,
-                embedding_space_metadata=clipstral_backend.embedding_space_metadata,
                 backend=clipstral_backend,
+                accept_model_id=True,
             ),
         )
     )
