@@ -139,6 +139,7 @@ def test_registry_and_listing_are_side_effect_free(
         "pe-core-s16-384",
         "qwen3-vl-embedding-2b",
         "mistral-multimodal-embed-1b",
+        "granite-embedding-748m-vision-r2",
     ]
     assert list_pretrained() == [
         ("embeddinggemma-2", "official"),
@@ -152,6 +153,7 @@ def test_registry_and_listing_are_side_effect_free(
         ("pe-core-s16-384", "official"),
         ("qwen3-vl-embedding-2b", "official"),
         ("mistral-multimodal-embed-1b", "official"),
+        ("granite-embedding-748m-vision-r2", "official"),
     ]
     assert list_pretrained(as_str=True) == [
         "embeddinggemma-2:official",
@@ -165,6 +167,7 @@ def test_registry_and_listing_are_side_effect_free(
         "pe-core-s16-384:official",
         "qwen3-vl-embedding-2b:official",
         "mistral-multimodal-embed-1b:official",
+        "granite-embedding-748m-vision-r2:official",
     ]
     hub_loader.assert_not_called()
 

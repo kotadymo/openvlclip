@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.10.0 — Unreleased
+
+### Added
+
+- Add an optional pinned Granite Embedding Vision R2 backend with query and
+  document routes, single-vector MRL, token multi-vectors and MaxSim.
+- Integrate single-vector page images with existing image indexes. Official
+  numerical validation and remaining release gates are recorded in the
+  [validation record](docs/v0.10.0-validation.md).
+
+### Compatibility
+
+- Preserve the existing 11 registered checkpoints and index file formats.
+- Require the explicit cosine logit-scale mode; model creation executes pinned
+  Hugging Face remote code. Multi-vector indexes and PDF rendering are not included.
+
 ## v0.9.1
 
 ### Changed

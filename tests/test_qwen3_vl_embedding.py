@@ -239,6 +239,7 @@ def test_qwen_registry_and_capabilities_are_pinned_and_side_effect_free() -> Non
         "pe-core-s16-384",
         QWEN3VL_2B_MODEL_NAME,
         "mistral-multimodal-embed-1b",
+        "granite-embedding-748m-vision-r2",
     ]
     assert (QWEN3VL_2B_MODEL_NAME, "official") in list_pretrained()
     registry = get_default_registry()
