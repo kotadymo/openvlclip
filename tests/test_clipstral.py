@@ -170,7 +170,7 @@ def test_variable_images_and_native_video(model_and_preprocess):
     assert model.encode_video(frames).shape == (1, 1024)
     assert model.backend.video.shape == (16, 3, 28, 56)
     observed = (model.backend.video[:, 0, 0, 0] * 255).round().int().tolist()
-    assert observed == clipstral._sample_indices(20, 16)
+    assert observed == [0, 1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19]
     with pytest.raises(ValueError, match="aspect"):
         model.encode_video(images)
     with pytest.raises(ValueError, match="fps"):
@@ -191,6 +191,38 @@ def test_variable_images_and_native_video(model_and_preprocess):
         model.half()
     with pytest.raises(ValueError, match="1024"):
         model.forward(text=torch.zeros(1024))
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "error", "message"),
+    [
+        ({"max_frames": True}, TypeError, "max_frames"),
+        ({"max_frames": 0}, ValueError, "max_frames"),
+        ({"max_frames": 65}, ValueError, "max_frames"),
+        ({"fps": True}, TypeError, "fps"),
+        ({"fps": 0}, ValueError, "fps"),
+        ({"fps": float("inf")}, ValueError, "fps"),
+        ({"fps": 1}, ValueError, "decoded frames"),
+    ],
+)
+def test_video_sampling_rejects_invalid_settings(
+    model_and_preprocess, kwargs, error, message
+):
+    model, _ = model_and_preprocess
+    with pytest.raises(error, match=message):
+        model.encode_video([Image.new("RGB", (4, 4))], **kwargs)
+
+
+def test_video_frame_paths_preserve_order(model_and_preprocess, tmp_path):
+    model, _ = model_and_preprocess
+    paths = []
+    for i in range(5):
+        path = tmp_path / f"{i}.png"
+        Image.new("RGB", (4, 4), (i * 20, 0, 0)).save(path)
+        paths.append(path)
+    model.encode_video(paths, max_frames=3)
+    observed = (model.backend.video[:, 0, 0, 0] * 255).round().int().tolist()
+    assert observed == [0, 40, 80]
 
 
 def test_image_and_native_video_indexes(model_and_preprocess, tmp_path, monkeypatch):

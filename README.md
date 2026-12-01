@@ -39,8 +39,8 @@ Model availability depends on the installed distribution version. The
 published v0.8.0 distribution contains ten registered checkpoints. The
 source-checkout instructions below install the checked-out repository version.
 
-The **unreleased v0.9.0 source** adds one Clipstral checkpoint. It has not
-been published; see the [validation record](docs/v0.9.0-validation.md).
+The v0.9.0 source includes one Clipstral checkpoint; see the
+[validation record](docs/v0.9.0-validation.md).
 
 ```bash
 pip install --upgrade openvlclip
@@ -65,7 +65,7 @@ extra:
 pip install --upgrade "openvlclip[pecore]"
 ```
 
-### Mistral Multimodal Embed 1B (Clipstral, unreleased)
+### Mistral Multimodal Embed 1B (Clipstral)
 
 Install `openvlclip[clipstral]` for the official OpenCV image resize; add
 `[video]` for PyAV video-file decoding (for example,

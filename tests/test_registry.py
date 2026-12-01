@@ -321,6 +321,24 @@ def test_registry_rejects_duplicate_names_and_invalid_descriptors() -> None:
         replace(descriptor, pretrained_aliases={MODEL_ID: "unknown-tag"})
 
 
+def test_official_checkpoint_aliases_remain_model_specific() -> None:
+    registry = get_default_registry()
+    model_id_aliases = {"embeddinggemma-2", "mistral-multimodal-embed-1b"}
+    for descriptor in registry.descriptors:
+        assert dict(descriptor.pretrained_tags) == {"official": descriptor.model_id}
+        assert descriptor.checkpoint_for("official") == descriptor.model_id
+        assert dict(descriptor.pretrained_aliases) == (
+            {descriptor.model_id: "official"}
+            if descriptor.model_name in model_id_aliases
+            else {}
+        )
+        if descriptor.model_name in model_id_aliases:
+            assert descriptor.checkpoint_for(descriptor.model_id) == descriptor.model_id
+        else:
+            with pytest.raises(ValueError, match="Unsupported pretrained checkpoint"):
+                descriptor.checkpoint_for(descriptor.model_id)
+
+
 def test_registry_resolves_backend_only_for_exact_checkpoint_identity() -> None:
     backend = FakeBackend()
     registry = _fake_registry(backend)

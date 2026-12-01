@@ -267,47 +267,7 @@ class ClipstralModel(nn.Module):
         self.validate_embedding_dimension(truncate_dim, name="truncate_dim")
         if not isinstance(normalize, bool):
             raise TypeError("normalize must be a bool.")
-        limit = 16 if max_frames is None else max_frames
-        if isinstance(limit, bool) or not isinstance(limit, int):
-            raise TypeError("max_frames must be an integer.")
-        if not 1 <= limit <= MAX_VIDEO_FRAMES:
-            raise ValueError(f"max_frames must be between 1 and {MAX_VIDEO_FRAMES}.")
-        if fps is not None:
-            if isinstance(fps, bool) or not isinstance(fps, (int, float)):
-                raise TypeError("fps must be a positive finite number or None.")
-            if not isfinite(fps) or fps <= 0:
-                raise ValueError("fps must be a positive finite number.")
-        if isinstance(video, (str, PathLike)):
-            path = Path(video).expanduser()
-            if not path.is_file():
-                raise FileNotFoundError(f"Video file does not exist: {path}")
-            frames = _sample_file(path, fps=fps, limit=limit)
-        elif isinstance(video, Sequence) and not isinstance(video, (bytes, bytearray)):
-            if fps is not None:
-                raise ValueError(
-                    "fps is only valid for video files, not decoded frames."
-                )
-            if not video:
-                raise ValueError("Video frame sequence must not be empty.")
-            if any(
-                not isinstance(frame, (Image.Image, str, PathLike)) for frame in video
-            ):
-                raise TypeError("Video frames must be PIL images or local image paths.")
-            frames = []
-            try:
-                for index in _sample_indices(len(video), limit):
-                    frame = video[index]
-                    if isinstance(frame, Image.Image):
-                        frames.append(frame.convert("RGB"))
-                    else:
-                        with Image.open(frame) as source:
-                            frames.append(source.convert("RGB"))
-            except (OSError, ValueError):
-                for frame in frames:
-                    frame.close()
-                raise
-        else:
-            raise TypeError("video must be a local path or sequence of frames.")
+        frames = _prepare_video_frames(video, fps=fps, max_frames=max_frames)
         try:
             if not frames:
                 raise ValueError("Video contains no sampled frames.")
@@ -410,6 +370,48 @@ class ClipstralModel(nn.Module):
 
 def _sample_indices(count: int, limit: int) -> list[int]:
     return np.linspace(0, count - 1, min(count, limit)).round().astype(int).tolist()
+
+
+def _prepare_video_frames(
+    video: VideoInput, *, fps: float | None, max_frames: int | None
+) -> list[Image.Image]:
+    limit = 16 if max_frames is None else max_frames
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        raise TypeError("max_frames must be an integer.")
+    if not 1 <= limit <= MAX_VIDEO_FRAMES:
+        raise ValueError(f"max_frames must be between 1 and {MAX_VIDEO_FRAMES}.")
+    if fps is not None:
+        if isinstance(fps, bool) or not isinstance(fps, (int, float)):
+            raise TypeError("fps must be a positive finite number or None.")
+        if not isfinite(fps) or fps <= 0:
+            raise ValueError("fps must be a positive finite number.")
+    if isinstance(video, (str, PathLike)):
+        path = Path(video).expanduser()
+        if not path.is_file():
+            raise FileNotFoundError(f"Video file does not exist: {path}")
+        return _sample_file(path, fps=fps, limit=limit)
+    if not isinstance(video, Sequence) or isinstance(video, (bytes, bytearray)):
+        raise TypeError("video must be a local path or sequence of frames.")
+    if fps is not None:
+        raise ValueError("fps is only valid for video files, not decoded frames.")
+    if not video:
+        raise ValueError("Video frame sequence must not be empty.")
+    if any(not isinstance(frame, (Image.Image, str, PathLike)) for frame in video):
+        raise TypeError("Video frames must be PIL images or local image paths.")
+    frames: list[Image.Image] = []
+    try:
+        for index in _sample_indices(len(video), limit):
+            frame = video[index]
+            if isinstance(frame, Image.Image):
+                frames.append(frame.convert("RGB"))
+            else:
+                with Image.open(frame) as source:
+                    frames.append(source.convert("RGB"))
+    except (OSError, ValueError):
+        for frame in frames:
+            frame.close()
+        raise
+    return frames
 
 
 def _file_frames(path: Path, fps: float | None) -> Iterator[Image.Image]:
