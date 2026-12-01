@@ -5,7 +5,7 @@ An independent Python library providing an OpenCLIP-inspired inference API for E
 > [!IMPORTANT]
 > **Unofficial project**
 >
-> `openvlclip` is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by, or officially maintained by Google, Google DeepMind, Meta, Mistral AI, or the OpenCLIP project.
+> `openvlclip` is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by, or officially maintained by Google, Google DeepMind, IBM, Meta, Mistral AI, or the OpenCLIP project.
 >
 > OpenVLCLIP v0.8.0 was published to [PyPI](https://pypi.org/project/openvlclip/0.8.0/) and as a [GitHub Release](https://github.com/kotadymo/openvlclip/releases/tag/v0.8.0) on 2026-10-23; it contains ten registered checkpoints. The earlier v0.7.1 distribution contained five. **Qwen3-VL-Embedding-8B is not registered or supported.** Model weights are downloaded separately and are not bundled. This library is not a drop-in replacement for OpenCLIP.
 
@@ -43,6 +43,55 @@ The v0.9.0 source includes one Clipstral checkpoint; see the
 [validation record](docs/v0.9.0-validation.md).
 The v0.9.1 patch retains the same model and index contracts while reorganizing
 shared search and image batching internals.
+
+### Granite Embedding Vision R2 (v0.10.0)
+
+The v0.10.0 source adds `granite-embedding-748m-vision-r2` (alias
+`granite-vision-r2`). Install its optional dependencies with
+`pip install "openvlclip[granitevision]"`. Explicit model creation executes
+Hugging Face remote code using `trust_remote_code=True`, pinned to
+`7998c8b63ecc66aa266005eff1bba8b920c1b2d5`. Pinning does not make that code
+safe; review the [upstream code and license](https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/tree/7998c8b63ecc66aa266005eff1bba8b920c1b2d5)
+before loading. Importing or listing models downloads nothing. Weights and
+upstream code are not bundled. See the [validation record](docs/v0.10.0-validation.md)
+for actual verification and release status.
+
+```python
+from PIL import Image
+from openvlclip import create_model_and_transforms, build_or_update_image_index, search_images
+from openvlclip.backends.granite_vision import maxsim
+
+model, _, preprocess = create_model_and_transforms(
+    "granite-vision-r2", logit_scale_mode="cosine"
+)
+pages = [preprocess(Image.open("page.png"))]
+queries = model.encode_texts(["売上高", "revenue"], normalize=True)
+documents = model.encode_document_texts(["Annual revenue increased."])
+images = model.encode_image(pages, truncate_dim=512)
+scores = maxsim(
+    model.encode_query_multivectors(["revenue"]),
+    model.encode_document_multivectors(pages),
+)
+build_or_update_image_index(model, preprocess, "page_images", "page_index")
+japanese_results = search_images(model, "page_index", "売上高")
+english_results = search_images(model, "page_index", "revenue")
+```
+
+`encode_texts()` uses the official query route; document text and page images
+use the document route. Do not mix text and images in a document batch.
+Single vectors have 768 dimensions and support 512, 384, 256, and 128
+dimensions with renormalization. Multi-vectors have 128 dimensions per valid
+token and use MaxSim, which is not the same score as cosine similarity.
+The existing `build_or_update_image_index()` and `search_images()` APIs use
+single vectors; persistent multi-vector indexes and PDF rendering are not
+provided. Tensor-only `get_tokenizer()` and `encode_text()` cannot preserve
+the role and attention mask and raise `NotImplementedError`.
+`logit_scale_mode="cosine"` is required because the model has no learned CLIP
+logit scale. CPU FP32 is the intended numerical reference; GPU behavior and
+retrieval quality are not established by the lightweight tests.
+Convert PDFs to page images with a separate tool before indexing; Granite is
+optimized for visually rich document pages, not guaranteed to improve
+general photographic search.
 
 ```bash
 pip install --upgrade openvlclip

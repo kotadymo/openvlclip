@@ -64,7 +64,7 @@ def test_registry_matches_v090_released_descriptors() -> None:
         }
         for descriptor in descriptors
     ]
-    assert actual == baseline
+    assert actual[: len(baseline)] == baseline
 
 
 class FakeTokenizer:
@@ -300,6 +300,7 @@ def test_default_registry_lists_models_without_loading_weights(
         "pe-core-s16-384",
         QWEN3VL_2B_MODEL_NAME,
         "mistral-multimodal-embed-1b",
+        "granite-embedding-748m-vision-r2",
     ]
     assert registry.list_pretrained() == [
         (MODEL_NAME, "official"),
@@ -313,6 +314,7 @@ def test_default_registry_lists_models_without_loading_weights(
         ("pe-core-s16-384", "official"),
         (QWEN3VL_2B_MODEL_NAME, "official"),
         ("mistral-multimodal-embed-1b", "official"),
+        ("granite-embedding-748m-vision-r2", "official"),
     ]
     assert registry.resolve(" EMBEDDINGGEMMA_2 ") is registry.descriptors[0]
     assert registry.descriptors[0].model_id == MODEL_ID
@@ -349,7 +351,11 @@ def test_registry_rejects_duplicate_names_and_invalid_descriptors() -> None:
 
 def test_official_checkpoint_aliases_remain_model_specific() -> None:
     registry = get_default_registry()
-    model_id_aliases = {"embeddinggemma-2", "mistral-multimodal-embed-1b"}
+    model_id_aliases = {
+        "embeddinggemma-2",
+        "mistral-multimodal-embed-1b",
+        "granite-embedding-748m-vision-r2",
+    }
     for descriptor in registry.descriptors:
         assert dict(descriptor.pretrained_tags) == {"official": descriptor.model_id}
         assert descriptor.checkpoint_for("official") == descriptor.model_id

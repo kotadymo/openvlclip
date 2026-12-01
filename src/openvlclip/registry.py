@@ -234,6 +234,18 @@ def get_default_registry() -> ModelRegistry:
         DinoV2DinoTxtBackend,
     )
     from openvlclip.backends.embeddinggemma2 import EmbeddingGemma2Backend
+    from openvlclip.backends.granite_vision import (
+        MODEL_ID as GRANITE_MODEL_ID,
+    )
+    from openvlclip.backends.granite_vision import (
+        MODEL_NAME as GRANITE_MODEL_NAME,
+    )
+    from openvlclip.backends.granite_vision import (
+        REVISION as GRANITE_REVISION,
+    )
+    from openvlclip.backends.granite_vision import (
+        GraniteBackend,
+    )
     from openvlclip.backends.mistral_multimodal_embed import (
         MODEL_ID as CLIPSTRAL_MODEL_ID,
     )
@@ -405,6 +417,14 @@ def get_default_registry() -> ModelRegistry:
                 model_id=CLIPSTRAL_MODEL_ID,
                 revision=CLIPSTRAL_REVISION,
                 backend=clipstral_backend,
+                accept_model_id=True,
+            ),
+            _official_descriptor(
+                model_name=GRANITE_MODEL_NAME,
+                aliases=("granite-vision-r2",),
+                model_id=GRANITE_MODEL_ID,
+                revision=GRANITE_REVISION,
+                backend=GraniteBackend(),
                 accept_model_id=True,
             ),
         )
