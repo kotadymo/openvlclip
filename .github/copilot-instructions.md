@@ -1,15 +1,17 @@
 # GitHub Copilot Instructions — OpenVLCLIP
 
-## Current feature focus (v0.9.0 — Clipstral)
+## Current feature focus (v0.10.0 — IBM Granite Embedding Vision R2)
 
-**For v0.9.0 work, first read [docs/v0.9.0-spec.md](../docs/v0.9.0-spec.md).** The prior v0.8.0 and v0.8.1 sections below are historical, already released work and **must not override** the v0.9.0 scope. Add one official Mistral Multimodal Embed 1B (Clipstral) backend while preserving all ten previous models, the Registry/Factory APIs, indexed EmbeddingSpace identity, exact ranking, and archived index formats.
+**For v0.10.0 work, first read [docs/v0.10.0-spec.md](../docs/v0.10.0-spec.md).** OpenVLCLIP v0.9.1 is the latest released baseline. The v0.9.0 Clipstral, v0.8.1 and earlier sections below are historical instructions and must NOT override v0.10.0 scope.
 
-- Use the verified pinned Hugging Face revision and official AutoModel/AutoTokenizer/AutoImageProcessor with carefully documented pinned `trust_remote_code=True`. Never load model weights, remote code or optional cv2 merely for importing OpenVLCLIP or listing models. No bundled weights.
-- Respect official multilingual text attention masks, native-resolution/keep_ratio variable-shape image tensors, and **real native temporal video embeddings** (not averaged frame vectors). Video sampling and native-video indexing must have a clear reproducible processing policy.
-- Keep optional dependencies optional; add only the dependencies actually needed. Focus on lightweight, deterministic tests, then one manually opted-in real checkpoint CPU FP32 parity campaign for text, images, video and logits. A mock is not numerical evidence. Record PASS/FAIL/BLOCKED with commands and measured differences; blocked parity means **not release-ready**.
-- Do **not** add DINOv3, Qwen 8B, FAISS, new model families or unrelated search refactors. Avoid broad benchmark/test matrices or heavy downloads in default CI.
-- **Current authorized action:** v0.9.0 planning/specification documentation only. Do not implement, bump package version, merge a feature PR, create or push a release tag, publish to PyPI, or create a GitHub Release unless separately instructed. A release tag automatically invokes production PyPI publishing; human review and Environment approval must remain human-controlled.
-- Report results and blockers in Japanese.
+- Add one IBM `ibm-granite/granite-embedding-748m-vision-r2` model with official `sentence_transformers.MultiVectorEncoder` (not `SentenceTransformer`); preserve the eleven existing models and current image/video index formats.
+- **Before implementation, verify and pin the full Hugging Face commit SHA using the primary HF API.** The specification does not claim a verified SHA as of planning. Never use floating `main` as the pinned implementation or silently enable remote code during module import or list_models().
+- Single-vector: 768-dimensional normalized CLS with supported MRL 512/384/256/128. Keep query (`encode_query`), document text and page images (`encode_document`) as distinct official pathways. Preserve official variable-resolution page preprocessing.
+- Multi-vector: token-level variable-length 128-dimensional tensors with attention-mask filtering; official MaxSim scoring. Never mix multi-vectors into the existing dense `.npz` image index. Persistent multi-vector index and PDF decoding are outside v0.10.0 scope.
+- Keep heavy dependencies behind an optional extra, narrow deterministic mock tests in regular CI and one opt-in real-checkpoint CPU FP32 parity pass for query/document/page, MRL, token embeddings and MaxSim. Record PASS/FAIL/BLOCKED; no release-ready claim or version bump while mandatory real-weight validation is blocked.
+- Do not add DINOv3, Qwen 8B, FAISS/ANN, unrelated search refactoring, GPU sweeps or new CI matrices. Preserve all v0.9.1 public interfaces and EmbeddingSpace identities; document any necessary minimal compatibility adaptations.
+- **This user request authorizes v0.10.0 specification creation and push only.** Implementation, PR merge, version bump, v* tag, GitHub Release and PyPI publication remain unauthorized until separately instructed. A release tag triggers production PyPI workflows; the human GitHub Environment reviewer must approve manually, never by an automated agent.
+- Report progress and blockers in Japanese.
 
 ## Repository identity and source of truth
 
