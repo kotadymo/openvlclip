@@ -273,6 +273,7 @@ def test_default_registry_lists_models_without_loading_weights(
         "pe-core-t16-384",
         "pe-core-s16-384",
         QWEN3VL_2B_MODEL_NAME,
+        "mistral-multimodal-embed-1b",
     ]
     assert registry.list_pretrained() == [
         (MODEL_NAME, "official"),
@@ -285,6 +286,7 @@ def test_default_registry_lists_models_without_loading_weights(
         ("pe-core-t16-384", "official"),
         ("pe-core-s16-384", "official"),
         (QWEN3VL_2B_MODEL_NAME, "official"),
+        ("mistral-multimodal-embed-1b", "official"),
     ]
     assert registry.resolve(" EMBEDDINGGEMMA_2 ") is registry.descriptors[0]
     assert registry.descriptors[0].model_id == MODEL_ID
@@ -294,6 +296,8 @@ def test_default_registry_lists_models_without_loading_weights(
     assert dinotxt.model_id == DINO_HUB_MODEL_ID
     assert dinotxt.revision == DINO_MODEL_REVISION
     qwen_2b = registry.resolve(QWEN3VL_2B_MODEL_NAME)
+    assert registry.resolve("clipstral") is registry.resolve("clipstral-1b")
+    assert registry.resolve("clipstral").model_name == "mistral-multimodal-embed-1b"
     assert qwen_2b.model_id == QWEN3VL_2B_MODEL_ID
     assert qwen_2b.revision == QWEN3VL_2B_REVISION
     with pytest.raises(ValueError, match="Unsupported model_name"):
@@ -488,9 +492,7 @@ def test_registered_backends_declare_the_extended_capability_contract() -> None:
     assert dinotxt.capabilities_for_full_model()["multimodal_embedding"] is False
     assert dinotxt.capabilities_for_full_model()["sigmoid_logits"] is False
 
-    for descriptor, dimension in (
-        (qwen_2b, QWEN3VL_2B_DIMENSION),
-    ):
+    for descriptor, dimension in ((qwen_2b, QWEN3VL_2B_DIMENSION),):
         assert isinstance(descriptor.backend, Qwen3VLBackend)
         assert descriptor.backend.native_dimension == dimension
         capabilities = descriptor.capabilities_for_full_model()

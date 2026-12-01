@@ -211,6 +211,18 @@ def get_default_registry() -> ModelRegistry:
         DinoV2DinoTxtBackend,
     )
     from openvlclip.backends.embeddinggemma2 import EmbeddingGemma2Backend
+    from openvlclip.backends.mistral_multimodal_embed import (
+        MODEL_ID as CLIPSTRAL_MODEL_ID,
+    )
+    from openvlclip.backends.mistral_multimodal_embed import (
+        MODEL_NAME as CLIPSTRAL_MODEL_NAME,
+    )
+    from openvlclip.backends.mistral_multimodal_embed import (
+        REVISION as CLIPSTRAL_REVISION,
+    )
+    from openvlclip.backends.mistral_multimodal_embed import (
+        ClipstralBackend,
+    )
     from openvlclip.backends.pe_core import (
         PE_CORE_S_MODEL_ID,
         PE_CORE_S_MODEL_NAME,
@@ -300,6 +312,7 @@ def get_default_registry() -> ModelRegistry:
         revision=QWEN3VL_2B_REVISION,
         native_dimension=QWEN3VL_2B_DIMENSION,
     )
+    clipstral_backend = ClipstralBackend()
     return ModelRegistry(
         (
             ModelDescriptor(
@@ -425,6 +438,18 @@ def get_default_registry() -> ModelRegistry:
                 capabilities=qwen3vl_2b_backend.capabilities,
                 embedding_space_metadata=qwen3vl_2b_backend.embedding_space_metadata,
                 backend=qwen3vl_2b_backend,
+            ),
+            ModelDescriptor(
+                model_name=CLIPSTRAL_MODEL_NAME,
+                aliases=("clipstral-1b", "clipstral"),
+                backend_id=clipstral_backend.backend_id,
+                model_id=CLIPSTRAL_MODEL_ID,
+                revision=CLIPSTRAL_REVISION,
+                pretrained_tags={"official": CLIPSTRAL_MODEL_ID},
+                pretrained_aliases={CLIPSTRAL_MODEL_ID: "official"},
+                capabilities=clipstral_backend.capabilities,
+                embedding_space_metadata=clipstral_backend.embedding_space_metadata,
+                backend=clipstral_backend,
             ),
         )
     )
