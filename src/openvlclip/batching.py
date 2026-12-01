@@ -23,8 +23,6 @@ from openvlclip.backends.base import (
 
 type ImagePath = str | PathLike[str]
 type ImageEmbedding = tuple[Path, torch.Tensor]
-type _ImageItem = tuple[int, Path, ProcessedImage]
-
 _DEFAULT_BATCH_SIZE = 8
 
 __all__ = ["ImageEmbedding", "ImagePath", "iter_image_embeddings"]
@@ -41,6 +39,13 @@ class _ImageEncoder(Protocol):
     ) -> torch.Tensor: ...
 
 
+def _validate_batch_size(batch_size: int) -> None:
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
+        raise TypeError("batch_size must be a positive integer.")
+    if batch_size <= 0:
+        raise ValueError("batch_size must be greater than zero.")
+
+
 def iter_image_embeddings(
     model: torch.nn.Module,
     preprocess: Callable[[Image.Image], ProcessedImage],
@@ -55,10 +60,7 @@ def iter_image_embeddings(
     inference device. If ``embedding_dim`` is omitted, the model's native
     embedding dimension is used. Each returned embedding is a CPU Tensor.
     """
-    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
-        raise TypeError("batch_size must be a positive integer.")
-    if batch_size <= 0:
-        raise ValueError("batch_size must be greater than zero.")
+    _validate_batch_size(batch_size)
     embedding_dim = validate_model_embedding_dimension(
         model,
         embedding_dim,
@@ -91,34 +93,21 @@ def _stream_image_embeddings(
     batch_size: int,
     embedding_dim: int,
 ) -> Iterator[ImageEmbedding]:
-    pending: list[_ImageItem] = []
-
-    for input_index, image_path in enumerate(image_paths):
-        try:
-            path = Path(image_path)
-        except TypeError as error:
-            raise TypeError(
-                f"Image path at input index {input_index} must be a string or Path."
-            ) from error
-
-        processed_image = _load_preprocessed_image(path, preprocess, input_index)
-        pending.append((input_index, path, processed_image))
-        if len(pending) == batch_size:
-            yield from _encode_image_chunk(
-                model,
-                pending,
-                batch_size,
-                embedding_dim=embedding_dim,
+    def image_items() -> Iterator[tuple[int, Path, ProcessedImage]]:
+        for input_index, image_path in enumerate(image_paths):
+            try:
+                path = Path(image_path)
+            except TypeError as error:
+                raise TypeError(
+                    f"Image path at input index {input_index} must be a string or Path."
+                ) from error
+            yield input_index, path, _load_preprocessed_image(
+                path, preprocess, input_index
             )
-            pending.clear()
 
-    if pending:
-        yield from _encode_image_chunk(
-            model,
-            pending,
-            batch_size,
-            embedding_dim=embedding_dim,
-        )
+    yield from _stream_indexed_embeddings(
+        model, image_items(), batch_size, "images", embedding_dim
+    )
 
 
 def _iter_preprocessed_embeddings[EmbeddingKey](
@@ -130,10 +119,7 @@ def _iter_preprocessed_embeddings[EmbeddingKey](
     embedding_dim: int | None = None,
 ) -> Iterator[tuple[EmbeddingKey, torch.Tensor]]:
     """Batch preprocessed image tensors, yielding their keys and CPU embeddings."""
-    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
-        raise TypeError("batch_size must be a positive integer.")
-    if batch_size <= 0:
-        raise ValueError("batch_size must be greater than zero.")
+    _validate_batch_size(batch_size)
     embedding_dim = validate_model_embedding_dimension(
         model,
         embedding_dim,
@@ -164,20 +150,35 @@ def _stream_preprocessed_embeddings[EmbeddingKey](
     item_kind: str,
     embedding_dim: int,
 ) -> Iterator[tuple[EmbeddingKey, torch.Tensor]]:
+    def validated_items() -> Iterator[tuple[int, EmbeddingKey, ProcessedImage]]:
+        for input_index, item in enumerate(image_items):
+            try:
+                key, image_tensor = item
+            except (TypeError, ValueError) as error:
+                raise TypeError(
+                    f"Preprocessed item at input index {input_index} must be a (key, Tensor) pair."
+                ) from error
+            yield input_index, key, _validate_processed_image(
+                image_tensor,
+                input_index=input_index,
+                source="Preprocessed item",
+            )
+
+    yield from _stream_indexed_embeddings(
+        model, validated_items(), batch_size, item_kind, embedding_dim
+    )
+
+
+def _stream_indexed_embeddings[EmbeddingKey](
+    model: _ImageEncoder,
+    image_items: Iterator[tuple[int, EmbeddingKey, ProcessedImage]],
+    batch_size: int,
+    item_kind: str,
+    embedding_dim: int,
+) -> Iterator[tuple[EmbeddingKey, torch.Tensor]]:
     pending: list[tuple[int, EmbeddingKey, ProcessedImage]] = []
-    for input_index, item in enumerate(image_items):
-        try:
-            key, image_tensor = item
-        except (TypeError, ValueError) as error:
-            raise TypeError(
-                f"Preprocessed item at input index {input_index} must be a (key, Tensor) pair."
-            ) from error
-        processed_image = _validate_processed_image(
-            image_tensor,
-            input_index=input_index,
-            source="Preprocessed item",
-        )
-        pending.append((input_index, key, processed_image))
+    for item in image_items:
+        pending.append(item)
         if len(pending) == batch_size:
             yield from _encode_image_chunk(
                 model,

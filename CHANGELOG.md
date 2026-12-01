@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.1
+
+### Changed
+
+- Share image and video search path and policy conventions and consolidate
+  streaming image batch orchestration without changing search or model behavior.
+- Add v0.9.0 registry and index compatibility fixtures for regression testing.
+
 ## v0.9.0
 
 ### Added

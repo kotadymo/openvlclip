@@ -1,0 +1,405 @@
+[
+  {
+    "model_name": "embeddinggemma-2",
+    "aliases": [],
+    "backend_id": "transformers-embeddinggemma-2",
+    "model_id": "google/embeddinggemma-2",
+    "revision": "914f7f89142e33e77833254d9c9b90c3cef7303b",
+    "pretrained_tags": {
+      "official": "google/embeddinggemma-2"
+    },
+    "pretrained_aliases": {
+      "google/embeddinggemma-2": "official"
+    },
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": true,
+      "selective_loading": true,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": true,
+      "variable_resolution": true,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "transformers-embeddinggemma-2",
+      "model_id": "google/embeddinggemma-2",
+      "model_revision": "914f7f89142e33e77833254d9c9b90c3cef7303b",
+      "embedding_strategy": "leading-dimensions-l2-v1",
+      "normalization": "native-l2-v1",
+      "preprocessing_id": "embeddinggemma-2-official-image-preprocess-v1",
+      "index_prompt": null,
+      "query_prompt_name": "SearchQuery",
+      "query_prompt": "task: search result | query: "
+    }
+  },
+  {
+    "model_name": "dinov2-dinotxt",
+    "aliases": [],
+    "backend_id": "meta-dinov2-dinotxt",
+    "model_id": "dinov2_vitl14_reg4_dinotxt_tet1280d20h24l",
+    "revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8+backbone-36e4deffbaef061a2576705b0c36f93621e2ae20bf6274694821b0b492551b51+vision-706fba5bcb7019d80e127f0ff123872a75e0e6099527cf1911db85bd61c88ef5+text-13378274c79f67af8b47b11dd57827d659e7b1ee01e4dde58d2266422ea7846a+bpe-924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+    "pretrained_tags": {
+      "official": "dinov2_vitl14_reg4_dinotxt_tet1280d20h24l"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": true,
+      "text_similarity_map": true,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "meta-dinov2-dinotxt",
+      "model_id": "dinov2_vitl14_reg4_dinotxt_tet1280d20h24l",
+      "model_revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8+backbone-36e4deffbaef061a2576705b0c36f93621e2ae20bf6274694821b0b492551b51+vision-706fba5bcb7019d80e127f0ff123872a75e0e6099527cf1911db85bd61c88ef5+text-13378274c79f67af8b47b11dd57827d659e7b1ee01e4dde58d2266422ea7846a+bpe-924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+      "embedding_strategy": "dinotxt-global-cls-plus-mean-patches-v1",
+      "normalization": "none-or-l2-global-2048-v1",
+      "preprocessing_id": "dinov2-official-bicubic256-centercrop224-imagenet-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "siglip2-base",
+    "aliases": [],
+    "backend_id": "google-siglip2",
+    "model_id": "google/siglip2-base-patch16-224",
+    "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+    "pretrained_tags": {
+      "official": "google/siglip2-base-patch16-224"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": true
+    },
+    "embedding_space_metadata": {
+      "backend_id": "google-siglip2",
+      "model_id": "google/siglip2-base-patch16-224",
+      "model_revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+      "embedding_strategy": "siglip2-global-pooler-output-v1",
+      "normalization": "l2-after-pooler-v1",
+      "preprocessing_id": "siglip2-fixres-rgb224-bilinear-rescale1-255-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "siglip2-naflex-base",
+    "aliases": [],
+    "backend_id": "google-siglip2",
+    "model_id": "google/siglip2-base-patch16-naflex",
+    "revision": "b53b807d3a2d5e2b3911292f2d69e5341cdc064c",
+    "pretrained_tags": {
+      "official": "google/siglip2-base-patch16-naflex"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": true,
+      "sigmoid_logits": true
+    },
+    "embedding_space_metadata": {
+      "backend_id": "google-siglip2",
+      "model_id": "google/siglip2-base-patch16-naflex",
+      "model_revision": "b53b807d3a2d5e2b3911292f2d69e5341cdc064c",
+      "embedding_strategy": "siglip2-global-pooler-output-v1",
+      "normalization": "l2-after-pooler-v1",
+      "preprocessing_id": "siglip2-naflex-rgb-patch16-max256-aspect-mask-spatial-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "siglip2-base-384",
+    "aliases": [],
+    "backend_id": "google-siglip2",
+    "model_id": "google/siglip2-base-patch16-384",
+    "revision": "f775b65a79762255128c981547af89addcfe0f88",
+    "pretrained_tags": {
+      "official": "google/siglip2-base-patch16-384"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": true
+    },
+    "embedding_space_metadata": {
+      "backend_id": "google-siglip2",
+      "model_id": "google/siglip2-base-patch16-384",
+      "model_revision": "f775b65a79762255128c981547af89addcfe0f88",
+      "embedding_strategy": "siglip2-global-pooler-output-v1",
+      "normalization": "l2-after-pooler-v1",
+      "preprocessing_id": "siglip2-fixres-rgb384-bilinear-rescale1-255-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "siglip2-large-256",
+    "aliases": [],
+    "backend_id": "google-siglip2",
+    "model_id": "google/siglip2-large-patch16-256",
+    "revision": "787800c8990e6f058423089178e718139608408c",
+    "pretrained_tags": {
+      "official": "google/siglip2-large-patch16-256"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": true
+    },
+    "embedding_space_metadata": {
+      "backend_id": "google-siglip2",
+      "model_id": "google/siglip2-large-patch16-256",
+      "model_revision": "787800c8990e6f058423089178e718139608408c",
+      "embedding_strategy": "siglip2-global-pooler-output-v1",
+      "normalization": "l2-after-pooler-v1",
+      "preprocessing_id": "siglip2-fixres-rgb256-bilinear-rescale1-255-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "siglip2-so400m-384",
+    "aliases": [],
+    "backend_id": "google-siglip2",
+    "model_id": "google/siglip2-so400m-patch14-384",
+    "revision": "e8e487298228002f3d8a82e0cd5c8ea9c567f57f",
+    "pretrained_tags": {
+      "official": "google/siglip2-so400m-patch14-384"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": true
+    },
+    "embedding_space_metadata": {
+      "backend_id": "google-siglip2",
+      "model_id": "google/siglip2-so400m-patch14-384",
+      "model_revision": "e8e487298228002f3d8a82e0cd5c8ea9c567f57f",
+      "embedding_strategy": "siglip2-global-pooler-output-v1",
+      "normalization": "l2-after-pooler-v1",
+      "preprocessing_id": "siglip2-fixres-rgb384-bilinear-rescale1-255-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "pe-core-t16-384",
+    "aliases": [],
+    "backend_id": "meta-pecore-openclip",
+    "model_id": "timm/PE-Core-T-16-384",
+    "revision": "7fe539ed578ac49a1c2b4f946e4b0747704c825a",
+    "pretrained_tags": {
+      "official": "timm/PE-Core-T-16-384"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "meta-pecore-openclip",
+      "model_id": "timm/PE-Core-T-16-384",
+      "model_revision": "7fe539ed578ac49a1c2b4f946e4b0747704c825a",
+      "embedding_strategy": "pecore-openclip-global-v1",
+      "normalization": "l2-on-request-v1",
+      "preprocessing_id": "pecore-rgb384-bilinear-squash-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "pe-core-s16-384",
+    "aliases": [],
+    "backend_id": "meta-pecore-openclip",
+    "model_id": "timm/PE-Core-S-16-384",
+    "revision": "3249a38eb1c432ec19231c6fe1774acb6a4e4efe",
+    "pretrained_tags": {
+      "official": "timm/PE-Core-S-16-384"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": false,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": false,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "meta-pecore-openclip",
+      "model_id": "timm/PE-Core-S-16-384",
+      "model_revision": "3249a38eb1c432ec19231c6fe1774acb6a4e4efe",
+      "embedding_strategy": "pecore-openclip-global-v1",
+      "normalization": "l2-on-request-v1",
+      "preprocessing_id": "pecore-rgb384-bilinear-squash-normalize-0.5-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "qwen3-vl-embedding-2b",
+    "aliases": [],
+    "backend_id": "qwen3-vl-embedding",
+    "model_id": "Qwen/Qwen3-VL-Embedding-2B",
+    "revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+    "pretrained_tags": {
+      "official": "Qwen/Qwen3-VL-Embedding-2B"
+    },
+    "pretrained_aliases": {},
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": true,
+      "selective_loading": false,
+      "video_embedding": true,
+      "multimodal_embedding": true,
+      "instruction_aware": true,
+      "variable_resolution": true,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "qwen3-vl-embedding",
+      "model_id": "Qwen/Qwen3-VL-Embedding-2B",
+      "model_revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+      "embedding_strategy": "qwen3-vl-chat-template-last-valid-token-pooling-v1",
+      "normalization": "none-or-truncate-then-l2-v1",
+      "preprocessing_id": "qwen3-vl-processor-len8192-pixel4096-1843200-fps1-frames64-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  },
+  {
+    "model_name": "mistral-multimodal-embed-1b",
+    "aliases": [
+      "clipstral-1b",
+      "clipstral"
+    ],
+    "backend_id": "mistral-clipstral-hf",
+    "model_id": "mistralai/Mistral-Multimodal-Embed-1B",
+    "revision": "4d0e936674cff0439f1727058fcf98fc15066090",
+    "pretrained_tags": {
+      "official": "mistralai/Mistral-Multimodal-Embed-1B"
+    },
+    "pretrained_aliases": {
+      "mistralai/Mistral-Multimodal-Embed-1B": "official"
+    },
+    "capabilities": {
+      "image_embedding": true,
+      "text_embedding": true,
+      "image_text_similarity": true,
+      "patch_embedding": false,
+      "text_similarity_map": false,
+      "mrl": false,
+      "selective_loading": false,
+      "video_embedding": true,
+      "multimodal_embedding": false,
+      "instruction_aware": false,
+      "variable_resolution": true,
+      "sigmoid_logits": false
+    },
+    "embedding_space_metadata": {
+      "backend_id": "mistral-clipstral-hf",
+      "model_id": "mistralai/Mistral-Multimodal-Embed-1B",
+      "model_revision": "4d0e936674cff0439f1727058fcf98fc15066090",
+      "embedding_strategy": "clipstral-eos-vision-temporal-v1",
+      "normalization": "native-image-video-l2-text-optional-v1",
+      "preprocessing_id": "clipstral-keep-ratio-448-cv2-inter-area-grid28-video224-v1",
+      "index_prompt": null,
+      "query_prompt_name": null,
+      "query_prompt": null
+    }
+  }
+]

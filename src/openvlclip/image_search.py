@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -20,12 +19,13 @@ from openvlclip._dimensions import (
     validate_positive_embedding_dimension,
 )
 from openvlclip._ranking import select_top_k
+from openvlclip._search_common import _path_key, _policy_json
 from openvlclip.backends.base import (
     ImagePreprocessAPI,
     ProcessedImageBatch,
     validate_model_embedding_dimension,
 )
-from openvlclip.batching import ImagePath, iter_image_embeddings
+from openvlclip.batching import ImagePath, _validate_batch_size, iter_image_embeddings
 from openvlclip.constants import (
     BACKEND_ID,
     EMBEDDING_NORMALIZATION,
@@ -157,17 +157,6 @@ class ImageSearchResult:
 
     path: Path
     score: float
-
-
-def _path_key(path: str) -> str:
-    return os.path.normcase(path.replace("/", os.sep))
-
-
-def _validate_batch_size(batch_size: int) -> None:
-    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
-        raise TypeError("batch_size must be a positive integer.")
-    if batch_size <= 0:
-        raise ValueError("batch_size must be greater than zero.")
 
 
 def _file_content_sha256(path: Path) -> str:
@@ -328,15 +317,6 @@ def _supports_query_instruction(model: object) -> bool:
             not isinstance(metadata, EmbeddingSpaceMetadata)
             or metadata.query_prompt_name is None
         )
-    )
-
-
-def _policy_json(policy: Mapping[str, object]) -> str:
-    return json.dumps(
-        policy,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
     )
 
 

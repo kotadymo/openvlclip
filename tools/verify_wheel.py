@@ -16,6 +16,7 @@ from readme_validation import (
 REQUIRED_MODULES = {
     "openvlclip/__init__.py",
     "openvlclip/_dimensions.py",
+    "openvlclip/_search_common.py",
     "openvlclip/backends/__init__.py",
     "openvlclip/backends/base.py",
     "openvlclip/backends/dinov2_dinotxt.py",

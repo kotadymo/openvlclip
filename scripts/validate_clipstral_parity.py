@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import platform
 import sys
+import tempfile
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -14,6 +16,7 @@ from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 from openvlclip import create_model_and_transforms
 from openvlclip.backends.mistral_multimodal_embed import MODEL_ID, REVISION
+from openvlclip.batching import iter_image_embeddings
 
 ATOL = 1e-5
 RTOL = 1e-5
@@ -75,6 +78,19 @@ def main() -> None:
         expected_image = official.get_image_features(expected_pixels)
         actual_image = model.encode_image(actual_pixels, normalize=True)
     compare("image embeddings", actual_image, expected_image)
+    with tempfile.TemporaryDirectory() as directory:
+        paths = [Path(directory) / f"{index}.png" for index in range(3)]
+        for path, image in zip(paths, (images[0], images[1], images[0]), strict=True):
+            image.save(path)
+        streamed = list(iter_image_embeddings(model, preprocess, paths, batch_size=3))
+        if [path for path, _ in streamed] != paths:
+            raise AssertionError("image streaming did not preserve input order")
+        streamed_features = torch.stack([feature for _, feature in streamed])
+    compare(
+        "streamed image embeddings",
+        streamed_features,
+        expected_image[[0, 1, 0]],
+    )
     with torch.inference_mode():
         official_output = official(
             input_ids=tokens["input_ids"],

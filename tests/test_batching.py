@@ -204,6 +204,25 @@ def test_streams_bounded_batches_and_restores_order_for_different_shapes(
     assert model.inference_mode_states == [True, True]
 
 
+def test_preprocessed_stream_only_consumes_one_chunk_at_a_time() -> None:
+    consumed: list[int] = []
+
+    def items():
+        for index in range(5):
+            consumed.append(index)
+            yield index, torch.full((3, 2, 2), float(index))
+
+    model = FakeEncoder()
+    stream = _iter_preprocessed_embeddings(model, items(), batch_size=2)
+    assert consumed == []
+    assert next(stream)[0] == 0
+    assert consumed == [0, 1]
+    assert next(stream)[0] == 1
+    assert consumed == [0, 1]
+    assert [key for key, _ in stream] == [2, 3, 4]
+    assert model.batch_sizes == [2, 2, 1]
+
+
 def test_defaults_to_dinotxt_native_embedding_dimension(
     tmp_path: Path,
 ) -> None:

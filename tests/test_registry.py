@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from dataclasses import replace
+from dataclasses import asdict, replace
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -39,6 +41,30 @@ from openvlclip.registry import (
     get_default_registry,
 )
 from openvlclip.tokenizer import get_tokenizer
+
+
+def test_registry_matches_v090_released_descriptors() -> None:
+    baseline = json.loads(
+        (Path(__file__).parent / "fixtures" / "v0.9.0_registry.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    descriptors = get_default_registry().descriptors
+    actual = [
+        {
+            "model_name": descriptor.model_name,
+            "aliases": list(descriptor.aliases),
+            "backend_id": descriptor.backend_id,
+            "model_id": descriptor.model_id,
+            "revision": descriptor.revision,
+            "pretrained_tags": dict(descriptor.pretrained_tags),
+            "pretrained_aliases": dict(descriptor.pretrained_aliases),
+            "capabilities": dict(descriptor.capabilities),
+            "embedding_space_metadata": asdict(descriptor.embedding_space_metadata),
+        }
+        for descriptor in descriptors
+    ]
+    assert actual == baseline
 
 
 class FakeTokenizer:

@@ -22,11 +22,12 @@ from openvlclip._dimensions import (
     validate_positive_embedding_dimension,
 )
 from openvlclip._ranking import select_top_k
+from openvlclip._search_common import _path_key, _policy_json
 from openvlclip.backends.base import (
     ProcessedImage,
     validate_model_embedding_dimension,
 )
-from openvlclip.batching import _iter_preprocessed_embeddings
+from openvlclip.batching import _iter_preprocessed_embeddings, _validate_batch_size
 from openvlclip.constants import (
     BACKEND_ID,
     EMBEDDING_NORMALIZATION,
@@ -48,9 +49,6 @@ from openvlclip.image_search import (
     _ImageSearchModel,
     _model_embedding_space,
     _model_settings,
-    _path_key,
-    _policy_json,
-    _validate_batch_size,
 )
 from openvlclip.index_storage import (
     IndexArchiveError,
